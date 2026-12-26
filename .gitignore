@@ -1,0 +1,5 @@
+*.pkl
+*.csv
+*json
+StarterNotebook.ipynb
+*.zip
