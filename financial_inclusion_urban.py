@@ -5,6 +5,7 @@ model trained on the dataset whose instance have the location_type equal to Rura
 is a about a 6% difference in the RNAR and UNAR quantities.
 """
 
+import joblib
 import pandas as pd
 from time import perf_counter
 from sklearn.pipeline import Pipeline
@@ -100,10 +101,13 @@ for name, estimator in model.items():
     results[name] = {
         "Best CV score": randomized_search.best_score_,
         "Training score": randomized_search.score(X_train, y_train),
-        "Test score": randomized_search.score(X_test, y_test)
+        "Test score": randomized_search.score(X_test, y_test),
+        "Parameter configuration": randomized_search.best_params_
     }
     best_classfiers[name] = randomized_search.best_estimator_
 end_time = perf_counter()
 
+for name, estimator in best_classfiers.items():
+    joblib.dump(estimator, f"{name}_urban.pkl")
 pd.DataFrame(results).to_csv("classifier_results_urban.csv")
 print(f"Loop for RandomizedSearchCV took {end_time - start_time} seconds!")
