@@ -1,106 +1,157 @@
+# Financial Inclusion in Africa — An Exploratory Machine Learning Project
+
 ## Project Overview
 
-This project explores a classification task involving bank account ownership. The goal is to investigate patterns in the data and develop a machine learning model that can predict whether an individual has a bank account.
+This repository documents my ongoing exploration of the **[Financial Inclusion in Africa](https://zindi.world/competitions/financial-inclusion-in-africa)** knowledge competition hosted on Zindi.
 
-The initial work focuses on exploratory data analysis (EDA), particularly the relationship between bank account ownership and demographic or household characteristics.
+The competition provides a binary classification problem: predict whether an individual is likely to have or use a bank account, based on demographic, socioeconomic, and household characteristics.
 
-## Problem Statement
+However, the primary motivation for this project extends beyond producing a competitive model or achieving a high leaderboard position. I am using the task as an opportunity to develop my understanding of data analysis, statistical relationships, machine learning algorithms, model evaluation, and the practical considerations involved in building predictive models.
 
-Access to formal financial services is not uniform across populations. Factors such as age, place of residence, and household relationships may be associated with whether an individual owns a bank account.
-
-This project investigates these relationships and uses the findings to inform a classification model.
+The project is therefore experimental and continuously evolving. I expect to investigate new questions, formulate hypotheses, test different modelling approaches, and learn from both successful and unsuccessful experiments.
 
 ## Exploratory Data Analysis
 
-The initial analysis examines the relationship between bank account ownership and rural/urban residence.
+My initial investigations focus on understanding the dataset and identifying relationships between its features and the target variable, `bank_account`.
 
-Two descriptive measures are defined:
+### Rural and urban differences
 
-- **Rural No Account Rate (RNAR):** the proportion of rural respondents who do not have a bank account.
-- **Urban No Account Rate (UNAR):** the proportion of urban respondents who do not have a bank account.
+One of the first observations was a difference in bank account ownership between rural and urban respondents.
+
+I introduced two descriptive measures:
+
+- **Rural No Account Rate (RNAR):** the proportion of rural respondents without a bank account.
+- **Urban No Account Rate (UNAR):** the proportion of urban respondents without a bank account.
 
 Using the observed counts:
 
+\[
+\text{RNAR} =
+\frac{12,672}{12,672+1,671}\times100
+\approx 88.35\%
+\]
 
-$$\text{RNAR} = \frac{12,672}{12,672 + 1,671} \times 100 \approx 88.35\%
-$$
+\[
+\text{UNAR} =
+\frac{7,540}{7,540+1,641}\times100
+\approx 82.13\%
+\]
 
-$\quad$
+The rural no-account rate is approximately **6.22 percentage points higher** than the urban no-account rate.
 
-$$
-\text{UNAR} = \frac{7,540}{7,540 + 1,641} \times 100 \approx 82.13\%
-$$
+This observation motivated a further investigation into whether models trained on rural and urban observations exhibit differences in predictive performance.
 
-The rural no-account rate is therefore approximately **6.22 percentage points higher** than the urban no-account rate.
+### Age and bank account ownership
 
-This is an observed association, not evidence that rural residence causes lower bank account ownership.
+Another investigation considered respondents aged 18 or younger.
 
-### Age and household relationship
-
-A further investigation considers respondents aged 18 or younger.
-
-Among the 1,524 respondents in this age group:
+Among the 1,524 respondents in this group:
 
 - 1,488 reported having no bank account.
 - 36 reported having a bank account.
 - Approximately 97.64% reported having no bank account.
 
-The analysis also examines bank account ownership across combinations of:
+This raises questions about the relationship between age and bank account ownership, which may warrant further investigation.
+
+### Other relationships
+
+I have also explored bank account ownership across combinations of:
+
 - `location_type`
 - `relationship_with_head`
 
-These are exploratory findings and should be validated against sample sizes and, where appropriate, statistical tests.
+Further investigations will consider other demographic and socioeconomic characteristics, including employment type, education level, household size, and access to mobile phones.
 
-## Visualisation and Analysis Tools
+These observations are exploratory. Associations should not be interpreted as evidence of causation.
 
-The analysis uses Python, particularly:
+## Machine Learning Experiments
 
-- **pandas** for data manipulation, filtering, grouping, and contingency tables.
-- **Matplotlib** for data visualisation.
-- **scikit-learn** for subsequent model development and evaluation.
+I have begun experimenting with supervised classification models using scikit-learn.
 
-Examples of analytical techniques used include:
+### Rural and urban comparisons
 
-- `pd.crosstab()` for examining relationships between categorical variables.
-- Boolean indexing for filtering observations.
-- Row-normalised contingency tables for comparing proportions across groups.
-- Descriptive statistics for examining variable distributions.
+The first modelling experiment involves constructing two separate datasets:
 
-## Machine Learning Approach
+- A rural dataset containing only observations with `location_type == "Rural"`.
+- An urban dataset containing only observations with `location_type == "Urban"`.
 
-The task is treated as a supervised classification problem.
+The intention is to train and evaluate models independently on these populations and investigate whether their predictive performance differs.
 
-The intended workflow is:
+The experiments currently use the same modelling procedures, hyperparameter search spaces, and evaluation configuration to make the results more comparable.
 
-1. Inspect the dataset, its columns, data types, and target distribution.
-2. Perform exploratory data analysis.
-3. Investigate potentially informative relationships between features and the target.
-4. Identify and handle missing values and categorical variables.
-5. Establish baseline classification models.
-6. Train and compare suitable models.
-7. Evaluate model performance using metrics appropriate to the competition's evaluation criterion.
-8. Investigate errors and improve the modelling approach.
+### Classification algorithms
 
-No model performance claims are made at this exploratory stage.
+The initial set of algorithms includes:
 
-## Important Considerations
+1. K-Nearest Neighbors (KNN)
+2. Random Forest
+3. Logistic Regression
+4. Stochastic Gradient Descent (SGD) Classifier
 
-- Observed relationships do not establish causation.
-- Group percentages should always be considered alongside their underlying sample counts.
-- Features that appear strongly associated with the target should be checked for target leakage.
-- Any preprocessing that learns from data must be fitted using training data only, ideally within a cross-validation pipeline.
-- Model selection should be based on validation performance rather than assumptions about which algorithm is likely to perform best.
+### Preprocessing and model selection
+
+The current preprocessing approach uses:
+
+- `OneHotEncoder` for categorical features.
+- Passthrough transformation for numerical features.
+- `ColumnTransformer` to apply transformations to the appropriate columns.
+- `Pipeline` to combine preprocessing and classification.
+
+Hyperparameter optimization is performed using `RandomizedSearchCV`, with five-fold cross-validation.
+
+The following quantities are recorded for each model:
+
+- Best cross-validation score.
+- Training accuracy.
+- Test accuracy.
+
+The experiments use stratified train/test splitting and a fixed random state for reproducibility.
+
+## Questions and Hypotheses Under Investigation
+
+An important part of this project is developing questions about the data and attempting to investigate them empirically.
+
+Some initial questions include:
+
+- **Age:** Is bank account ownership substantially less common among respondents aged 18 or younger? How does ownership vary across different age groups?
+- **Employment:** How strongly is bank account ownership associated with job type? Are some employment categories substantially more likely to have bank accounts than others?
+- **Residence:** Does the relationship between demographic characteristics and bank account ownership differ between rural and urban populations?
+- **Education:** Is higher educational attainment associated with a greater likelihood of bank account ownership?
+- **Household characteristics:** Do household size and relationship with the household head provide useful predictive information?
+- **Mobile phone access:** How strongly is access to a mobile phone associated with bank account ownership?
+
+These are questions to investigate, not conclusions already established. New hypotheses and experiments will be added as the project develops.
+
+## Tools and Technologies
+
+- **Python** — general programming and analysis.
+- **pandas** — data manipulation, filtering, grouping, and statistical summaries.
+- **Matplotlib** — data visualisation.
+- **scikit-learn** — preprocessing, classification, cross-validation, pipelines, and hyperparameter optimization.
+
+## Project Philosophy
+
+This is a work in progress, not a finished modelling solution.
+
+I intend to approach the task through experimentation and investigation rather than simply applying algorithms until I obtain a satisfactory score.
+
+That includes:
+
+- Formulating hypotheses from observations.
+- Testing assumptions against the data.
+- Comparing different algorithms and modelling approaches.
+- Understanding why models perform differently.
+- Investigating underfitting, overfitting, and generalisation.
+- Learning new statistical and machine learning techniques along the way.
+
+Not every experiment is expected to produce an improvement. Failed approaches, unexpected results, and observations that challenge initial assumptions are all part of the learning process.
 
 ## Project Status
 
-**Current stage:** Exploratory data analysis.
+**Ongoing — exploratory data analysis and comparative classification experiments.**
 
-The initial analysis has examined rural/urban differences in bank account ownership and patterns among younger respondents. Further data inspection, preprocessing, baseline modelling, and validation remain to be completed.
+Work completed so far includes initial exploratory analysis, investigation of rural/urban differences, examination of age-related patterns, and the implementation of preliminary classification experiments using separate rural and urban datasets.
 
-## Technologies
+Future work will include completing these experiments, investigating additional hypotheses, experimenting with other modelling techniques, and eventually training models on the complete dataset.
 
-- Python
-- pandas
-- Matplotlib
-- scikit-learn
-"""
+The scope of this project is intentionally open-ended. Its direction will evolve as new questions arise and new things are learned.
