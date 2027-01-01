@@ -109,5 +109,5 @@ end_time = perf_counter()
 
 for name, estimator in best_classfiers.items():
     joblib.dump(estimator, f"{name}_urban.pkl")
-pd.DataFrame(results).to_csv("classifier_results_urban.csv")
+pd.DataFrame(results).T.to_csv("classifier_results_urban.csv")
 print(f"Loop for RandomizedSearchCV took {end_time - start_time} seconds!")
