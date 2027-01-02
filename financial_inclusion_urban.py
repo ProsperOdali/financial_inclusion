@@ -6,6 +6,7 @@ is a about a 6% difference in the RNAR and UNAR quantities.
 """
 
 import joblib
+import numpy as np
 import pandas as pd
 from time import perf_counter
 from sklearn.pipeline import Pipeline
@@ -67,17 +68,19 @@ model = {
 # Define hyperparameter search space
 parameter_space = {
     "KNN": {
-        "classifier__n_neighbors": range(1, 10),
+        "classifier__n_neighbors": range(1, 21),
         "classifier__weights": ["uniform", "distance"],
-        "classifier__algorithm": ["auto", "ball_tree", "kd_tree", "brute"],
+        "classifier__algorithm": ["auto", "brute"],
 
     },
     "Random Forest": {
-        "classifier__max_depth": [None]
+        "classifier__max_depth": [None, 1, 5, 10, 20],
+        "classifier__n_estimators": [5, 10, 20, 50, 100, 200, 500],
+        "classifier__max_features": ["sqrt", "log2", None]
 
     },
-    "Logistic Regression": {"classifier__alpha": [1, 0.1, 0.01]},
-    "SGD Classifier": {"classifier__alpha": [1, 0.1, 0.01]}
+    "Logistic Regression": {"classifier__alpha": np.logspace(-4, 2, 20)},
+    "SGD Classifier": {"classifier__alpha": np.logspace(-4, 2, 20)}
 }
 
 results = {}
