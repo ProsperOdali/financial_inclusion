@@ -25,7 +25,7 @@ I introduced two descriptive measures:
 
 Using the observed counts:
 
-\[
+$$
 \text{RNAR} =
 \frac{12,672}{12,672+1,671}\times100
 \approx 88.35\%
@@ -35,8 +35,8 @@ Using the observed counts:
 \text{UNAR} =
 \frac{7,540}{7,540+1,641}\times100
 \approx 82.13\%
-\]
 
+$$
 The rural no-account rate is approximately **6.22 percentage points higher** than the urban no-account rate.
 
 This observation motivated a further investigation into whether models trained on rural and urban observations exhibit differences in predictive performance.
